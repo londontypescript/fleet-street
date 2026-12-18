@@ -152,12 +152,30 @@ const modelLabel = (model: string | undefined, effort: string | undefined) =>
 // A command line split into the commands it runs, each as its words, the shell's way as far as this needs:
 // quotes keep a word together and are removed, a backslash keeps the next character (inside double quotes, the
 // characters the shell lets it), and ; & && || | and
-// newlines outside quotes end a command (but not the & of a redirection such as 2>&1).
+// newlines outside quotes end a command (but not the & of a redirection such as 2>&1). Heredoc bodies and
+// comments are left out: they are text, and an apostrophe in one would otherwise open a quote.
+const HEREDOC = /^<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))/
+
+// Where the text after a heredoc's body starts, for a body starting at `from`; `from` itself when nothing
+// ends it, so the rest of the command is still read.
+const heredocEnd = (line: string, from: number, delimiter: string, tabs: boolean) => {
+  for (let at = from; at < line.length; ) {
+    const newline = line.indexOf('\n', at)
+    const end = newline < 0 ? line.length : newline
+    const text = line.slice(at, end)
+    if ((tabs ? text.replace(/^\t+/, '') : text) === delimiter) return end
+    at = end + 1
+  }
+  return from
+}
+
 const shellCommands = (line: string): string[][] => {
   const commands: string[][] = []
   let words: string[] = []
   let word: string | null = null
   let quote: string | null = null
+  // Heredocs opened on this line; their bodies follow it, in order.
+  let heredocs: { delimiter: string; tabs: boolean }[] = []
   const endWord = () => {
     if (word !== null) words.push(word)
     word = null
@@ -179,11 +197,29 @@ const shellCommands = (line: string): string[][] => {
       word = word ?? ''
     } else if (ch === '\\' && i + 1 < line.length) {
       word = (word ?? '') + line.charAt(++i)
+    } else if (ch === '#' && word === null) {
+      const newline = line.indexOf('\n', i)
+      i = (newline < 0 ? line.length : newline) - 1
+    } else if (line.startsWith('<<<', i)) {
+      word = (word ?? '') + '<<<'
+      i += 2
+    } else if (ch === '<' && HEREDOC.test(line.slice(i, i + 200))) {
+      const [opening, dash, single, double, bare] = HEREDOC.exec(line.slice(i, i + 200)) ?? ['']
+      heredocs.push({ delimiter: single ?? double ?? bare ?? '', tabs: dash === '-' })
+      endWord()
+      i += opening.length - 1
     } else if (ch === '&' && word !== null && /[<>]$/.test(word)) {
       word += ch
     } else if (ch === ';' || ch === '&' || ch === '|' || ch === '\n') {
       if ((ch === '&' || ch === '|') && line.charAt(i + 1) === ch) i++
       endCommand()
+      if (ch === '\n') {
+        for (const { delimiter, tabs } of heredocs) {
+          const end = heredocEnd(line, i + 1, delimiter, tabs)
+          if (end > i + 1) i = end
+        }
+        heredocs = []
+      }
     } else if (/\s/.test(ch)) {
       endWord()
     } else {
