@@ -169,10 +169,6 @@ const heredocEnd = (line: string, from: number, delimiter: string, tabs: boolean
   return from
 }
 
-// Whether the text ends inside `${…`, where a # is an ordinary character, or inside `((…`, where << is a shift.
-const inExpansion = (text: string) => /\$\{[^}]*$/.test(text)
-const inArithmetic = (text: string) => /\(\([^)]*$/.test(text)
-
 const shellCommands = (line: string): string[][] => {
   const commands: string[][] = []
   let words: string[] = []
@@ -180,8 +176,9 @@ const shellCommands = (line: string): string[][] => {
   let quote: string | null = null
   // Heredocs opened on this line; their bodies follow it, in order.
   let heredocs: { delimiter: string; tabs: boolean }[] = []
-  // Where the line being read starts.
-  let lineStart = 0
+  // How deep in `${…}`, where a # is an ordinary character, and in `((…))`, where << is a shift.
+  let braces = 0
+  let parens = 0
   const endWord = () => {
     if (word !== null) words.push(word)
     word = null
@@ -203,13 +200,13 @@ const shellCommands = (line: string): string[][] => {
       word = word ?? ''
     } else if (ch === '\\' && i + 1 < line.length) {
       word = (word ?? '') + line.charAt(++i)
-    } else if (ch === '#' && word === null && !inExpansion(line.slice(lineStart, i))) {
+    } else if (ch === '#' && word === null && braces === 0) {
       const newline = line.indexOf('\n', i)
       i = (newline < 0 ? line.length : newline) - 1
     } else if (line.startsWith('<<<', i)) {
       word = (word ?? '') + '<<<'
       i += 2
-    } else if (line.startsWith('<<', i) && !inArithmetic(line.slice(lineStart, i))) {
+    } else if (line.startsWith('<<', i) && parens === 0) {
       const [opening = '<<', dash, single, double, bare] = HEREDOC.exec(line.slice(i, i + 200)) ?? []
       const delimiter = single ?? double ?? bare
       if (delimiter !== undefined) heredocs.push({ delimiter, tabs: dash === '-' })
@@ -226,11 +223,14 @@ const shellCommands = (line: string): string[][] => {
           if (end > i + 1) i = end
         }
         heredocs = []
-        lineStart = i + 1
       }
     } else if (/\s/.test(ch)) {
       endWord()
     } else {
+      if (line.startsWith('${', i)) braces++
+      else if (ch === '}' && braces > 0) braces--
+      else if (ch === '(' && (parens > 0 || line.charAt(i + 1) === '(')) parens++
+      else if (ch === ')' && parens > 0) parens--
       word = (word ?? '') + ch
     }
   }
