@@ -87,8 +87,12 @@ Usage and Status Banner Plugin for Claude
     Subagents' worktrees (`.claude/worktrees/agent-…`) are left out: their agents are on `ag`. Squeezed: names
     cut to 24, then 12, then the first ones and `+N`, then `×N`
   - `pr`: the open pull requests whose branch is this session's branch or one of the worktrees' (this
-    session's first; at most 10 branches are looked up). Each shows its number, its title and its checks as
-    passed out of the total: `● 2/4` light blue while any are running, `✗ 3/4` red as soon as one fails, `✓ 4/4`
+    session's first; at most 10 branches are looked up). A branch pushed to `origin` under another name is
+    looked up by that name, read from its upstream; the local name is used when the upstream is the main
+    branch, is gone or isn't on `origin`, or when `origin` also has a branch of the local name, all as of the
+    last fetch or push. A branch not
+    yet pushed whose upstream is another branch it was cut from shows that branch's PR. Each shows its number,
+    its title and its checks as passed out of the total: `● 2/4` light blue while any are running, `✗ 3/4` red as soon as one fails, `✓ 4/4`
     green when all pass (skipped and neutral checks count as passed). The total includes the checks the PR's
     base branch requires (by its rulesets or its branch protection, asked for every five minutes; an answer that can't be refreshed counts for 30 minutes) that haven't
     reported yet; while any haven't and none failed or runs, it shows `○ 4/15` in light blue. A red `⚠` after the

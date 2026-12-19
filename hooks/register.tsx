@@ -830,7 +830,8 @@ const ok = (r: ProcessRunResult | null): r is ProcessRunResult => r !== null && 
 type Git = (...args: string[]) => Promise<ProcessRunResult | null>
 
 // The repository the session is in, as the last local refresh found it: its top folder, its GitHub
-// repository (owner/name; null when origin isn't on github.com) and the branches whose PRs the row shows.
+// repository (owner/name; null when origin isn't on github.com) and the branches whose PRs the row
+// shows, by their names on GitHub.
 type RepoContext = { top: string; slug: string | null; branches: string[] }
 let repoContext: RepoContext | null = null
 const contextKey = (c: RepoContext | null) => (c ? [c.top, c.slug, ...c.branches].join('\0') : '')
@@ -916,8 +917,34 @@ async function scanLocal($: EngineInterface) {
   const d = workVisible ? await readDiff(git) : null
   // This session's branch first, then the worktrees' in the order row 2 shows them; detached ones have none.
   const ordered = [onBranch, ...trees.filter(w => !w.agent).map(w => w.branch), ...trees.filter(w => w.agent).map(w => w.branch)]
-  const branches = [...new Set(ordered.filter((b): b is string => b !== null))].slice(0, PR_BRANCHES)
+  const locals = ordered.filter((b): b is string => b !== null)
+  const named = workVisible && slug !== null ? await githubNames(git, locals) : locals
+  const branches = [...new Set(named)].slice(0, PR_BRANCHES)
   await publishLocal($, name, listed, d, { top: topPath, slug, branches })
+}
+
+// Each local branch's name on GitHub, where its PR would be: its upstream's when it was pushed to origin under
+// another name, else its own. An upstream can also be just what the branch was cut from, so it's passed over
+// when it's the main branch, or when origin has a branch of the local name (the branch was pushed as itself).
+// One gone from origin is passed over too. All read from the refs as they stand locally; the local names when
+// git can't list them.
+async function githubNames(git: Git, locals: string[]): Promise<string[]> {
+  const format = ['%(refname)', '%(symref)', '%(upstream)', '%(upstream:remotename)', '%(upstream:remoteref)'].join('%09')
+  const listed = await git('for-each-ref', `--format=${format}`, 'refs/heads', 'refs/remotes/origin')
+  if (!ok(listed) || listed.isStdoutTruncated) return locals
+  // A ref's name can't hold a tab.
+  const refs = new Map(listed.stdout.split(/\r?\n/).map(l => l.split('\t')).map(([ref = '', ...rest]) => [ref, rest] as const))
+  const originHead = refs.get('refs/remotes/origin/HEAD')?.[0]
+  return locals.map(name => {
+    const [, upstream = '', remote, remoteRef = ''] = refs.get(`refs/heads/${name}`) ?? []
+    if (remote !== 'origin' || !remoteRef.startsWith('refs/heads/') || !refs.has(upstream)) return name
+    const pushedAs = remoteRef.slice('refs/heads/'.length)
+    // `main` counts even when the option names another branch and origin/HEAD isn't set.
+    if (pushedAs === mainBranchName || pushedAs === 'main' || upstream === originHead) return name
+    // A custom fetch mapping keeps origin's branches elsewhere, where the next check would miss them.
+    if (upstream !== `refs/remotes/origin/${pushedAs}` || refs.has(`refs/remotes/origin/${name}`)) return name
+    return pushedAs
+  })
 }
 
 // A failed listing (null) keeps the worktrees last shown, so a hiccup neither blanks row 2 nor sets off a PR refresh.
