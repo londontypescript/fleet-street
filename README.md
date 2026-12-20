@@ -54,7 +54,9 @@ Usage and Status Banner Plugin for Claude
     diff
 - **The list rows** below it each appear only while they have something to show, so a quiet session is three
   rows tall. Rows have a blank line between them while they all fit in the space the app gives the banner
-  (at most half the terminal); when they wouldn't, they're packed tight. Each is a label and its entries; when a row runs out of room it is squeezed a step at a time, as
+  (at most half the terminal). When they wouldn't, the desktop app shares the space left evenly between them, and
+  a terminal, which draws whole lines only, packs them tight. Each is a label and its entries; when a row runs
+  out of room it is squeezed a step at a time, as
   each row's entry says (full titles first), and on a row too narrow even for its last step the row is left
   out. The label stays on the left and the entries are spread in columns across the rest of the width, each
   centred in its own, with `│` between them; the spare width is shared evenly, so a longer entry gets a wider

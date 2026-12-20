@@ -2491,13 +2491,15 @@ export const register: Register = (on, options) => {
       return firstLine
     }
 
-    // A blank line between rows while they all fit in the rows the band may take; packed tight when they don't,
-    // so the list rows stay in view instead of scrolling behind the band's `n more`. Each row is one line but
-    // the top row, which takes two with its rule, and the recent-sessions cells, which take three; the blank
-    // lines go between rows.
+    // A blank line between rows while they all fit in the rows the band may take. When they don't, a desktop
+    // shares what's left evenly between them as part lines, rounded down so the rows never scroll behind the
+    // band's `n more`; elsewhere a gap is a whole line, so they're packed tight. Each row is one line but the
+    // top row, which takes two with its rule, and the recent-sessions cells, which take three; the gaps go
+    // between rows.
     const shown = [topLine, awayLine, statusLine, subsLine, agLine, bgLine, wtLine, prLine, ciLine, recentLine].filter(Boolean).length + 1
     const height = shown + (topLine ? 1 : 0) + (recentLine && sessions !== null && sessions.length > 0 ? 2 : 0)
-    const spacing = height + shown - 1 <= e.props.maxRows ? 1 : 0
+    const share = Math.max(0, Math.min(1, (e.props.maxRows - height) / (shown - 1)))
+    const spacing = e.surface === 'desktop' ? Math.floor(share * 100) / 100 : Math.floor(share)
 
     return (
       <Box width="100%" flexDirection="column" rowGap={spacing}>
