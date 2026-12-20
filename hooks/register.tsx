@@ -1219,14 +1219,14 @@ const pickMilestone = (list: Record<string, unknown>[], named: string): Mileston
 
 // A milestone's description cut to its headline: the words before its first colon (`Agent rules and the merge
 // loop: our AGENTS.md uses…`), else its first sentence. A footer after a `---` line is dropped first. It shows
-// as a title, so punctuation left at its end (`Small fixes.`, `Setup -`) is dropped too.
+// as a title, so punctuation left at its end (`Small fixes.`, `Setup -`) is dropped too, unless that leaves nothing.
 const headlineOf = (description: string) => {
   const body = description.split(/^\s*-{3,}\s*$/m)[0] ?? ''
   const text = body.replace(/\s+/g, ' ').trim()
   // A colon past the first sentence isn't the headline's.
   const colon = /^(.+?):\s/.exec(text)?.[1]?.match(/^(?!.*[.!?]\s).*$/)?.[0]
   const headline = colon ?? /^(.+?[.!?])(\s|$)/.exec(text)?.[1] ?? text
-  return headline.replace(/[\s.,:;!?…\-–—]+$/u, '').trim()
+  return headline.replace(/[\s.,:;!?…\-–—]+$/u, '').trim() || headline.trim()
 }
 
 // GitHub answers are shared by every session through small files, one per resource: the open PRs of each
