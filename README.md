@@ -169,7 +169,24 @@ Set in the plugin's config:
 
 ## Develop
 
-Edit `hooks/register.tsx`. Check it with:
+`hooks/register.tsx` is the entry `hooks/hooks.json` names: it registers the hooks. The other files in `hooks/` are
+the modules it imports, one job each:
+
+- drawing: `banner.tsx` puts the banner together from `row-top.tsx`, `row-status.tsx` and the list rows in
+  `rows-work.tsx`, `rows-agents.tsx` and `rows-sessions.tsx`; `components.tsx` and `layout.ts` lay out and shorten
+  the list rows; `format.ts` and `usage.ts` hold the text measures, formats and colour thresholds;
+- the repository: `git.ts` (branch, worktrees), `diff.ts` (the diff counts), `github.ts` (the PR, run and
+  milestone refresh), `gh.ts` (the `gh` calls), `shared.ts` (the cache files sessions share GitHub's answers
+  through), `checks.ts` and `milestone.ts`;
+- everything else: `agents.ts` (subagents, background tasks), `models.ts`, `sessions.ts` (the desktop app's
+  session records), `subs.ts`, `transcripts.ts`, `music.ts`, `open.ts`, `timer.ts`, `options.ts` and `util.ts`.
+
+Imports between them are extensionless (`from './git'`). `claude plugin validate` follows `$` and state across
+files only in some shapes, so a function another file calls with `$` is a `function` declaration rather than an
+arrow function, `$` is passed on its own and never put in an object, and each file makes the atoms it reads or
+writes itself (copies of one atom must match).
+
+Check it with:
 
 ```bash
 claude plugin validate .
