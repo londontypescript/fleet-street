@@ -17,6 +17,10 @@
     "hooks/shared.ts",
     "hooks/subs.ts",
     "hooks/timer.ts",
-    "hooks/transcripts.ts"
+    "hooks/transcripts.ts",
+    "tests/plugin/banner.test.tsx",
+    "tests/plugin/drawing.ts",
+    "tests/plugin/session.ts",
+    "tests/plugin/widths.test.tsx"
   ]
 }
