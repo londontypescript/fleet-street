@@ -38,6 +38,10 @@ jobs:
             !/tests/*
             /tests/plugin/
 
+      # `claude plugin test` fails with no tests to run, but would pass on others while these were missing.
+      - name: Check that the banner's tests are here
+        run: ls tests/plugin/*.test.tsx
+
       - name: Install Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
