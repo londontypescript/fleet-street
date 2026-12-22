@@ -48,19 +48,27 @@ export function subsRow($: EngineInterface, { t, listPart, fullLine }: Draw, sub
             subsOrdered.map(x => subPiece(x, Infinity)),
             subsOrdered.map(x => subPiece(x, 24)),
             subsOrdered.map(x => subPiece(x, 12)),
-            subGroups.map(g => ({ key: `g:${g.status}`, parts: [subMark(g.status), { text: `${g.n} ${g.word}`, color: g.status === 'needsYou' ? g.color : undefined }] })),
+            subGroups.map(g => ({
+              key: `g:${g.status}`,
+              parts: [subMark(g.status), { text: `${g.n} ${g.word}`, color: g.status === 'needsYou' ? g.color : undefined }],
+            })),
             [{ key: 'tight', parts: subGroups.map(g => ({ ...subMark(g.status), text: `${g.mark}${g.n}` })) }],
           ]),
         )
   return subsLine
 }
 
-export function recentRow($: EngineInterface, { e, Box, Button, Text, t }: Draw, { sessionsOn, sessions }: { sessionsOn: boolean; sessions: RecentSession[] | null }) {
+export function recentRow(
+  $: EngineInterface,
+  { e, Box, Button, Text, t }: Draw,
+  { sessionsOn, sessions }: { sessionsOn: boolean; sessions: RecentSession[] | null },
+) {
   // Recent sessions: three equal rounded cells spread edge to edge, each with its title and age
   // together in the middle. The terminal cuts a title to the cell's columns; a desktop draws a proportional
   // font narrower than its cells, so there the cell gets the whole title and clips only true overflow.
   const cellColumns = Math.floor((e.props.bodyColumns * CELL_PERCENT) / 100)
-  const recentLine = !sessionsOn || sessions === null ? null : sessions.length === 0 ? (
+  const recentLine =
+    !sessionsOn || sessions === null ? null : sessions.length === 0 ? (
       <Text dimColor>recent: no sessions found</Text>
     ) : cellColumns >= 16 ? (
       <Box width="100%" flexWrap="nowrap" justifyContent="space-between">

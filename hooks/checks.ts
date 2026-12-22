@@ -1,4 +1,5 @@
 import type { Checks } from '../types'
+import { text } from './util'
 
 // A check run's conclusion, or a legacy status context's state, that counts as failed or passed.
 const CHECK_FAILED = new Set(['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'STARTUP_FAILURE', 'STALE', 'ERROR'])
@@ -13,14 +14,13 @@ const latestChecks = (rollup: Record<string, unknown>[]) => {
   // queued re-run, so it counts as the latest; between two such, the later in the rollup's order. One that
   // finished without starting (cancelled while queued) goes by when it finished, so its re-run still wins.
   const timeOf = (value: unknown) => {
-    const at = String(value ?? '')
+    const at = text(value)
     return at === '' || at.startsWith('0001-') ? null : at
   }
-  const startOf = (c: Record<string, unknown>) =>
-    timeOf(c.startedAt) ?? (c.status === 'COMPLETED' ? (timeOf(c.completedAt) ?? '') : '\uffff')
+  const startOf = (c: Record<string, unknown>) => timeOf(c.startedAt) ?? (c.status === 'COMPLETED' ? (timeOf(c.completedAt) ?? '') : '\uffff')
   const latest = new Map<string, Record<string, unknown>>()
   for (const c of rollup) {
-    const key = `${String(c.workflowName ?? '')}\0${String(c.name ?? c.context ?? '')}`
+    const key = `${text(c.workflowName)}\0${text(c.name ?? c.context)}`
     const kept = latest.get(key)
     if (!kept || startOf(c) >= startOf(kept)) latest.set(key, c)
   }
@@ -31,7 +31,7 @@ const latestChecks = (rollup: Record<string, unknown>[]) => {
 // total but not passed. A PR in conflict never gets them: the workflows a pull_request event starts don't run.
 export const summariseChecks = (raw: unknown, required: string[] = []): Checks | null => {
   const rollup = latestChecks(Array.isArray(raw) ? (raw as Record<string, unknown>[]) : [])
-  const reported = new Set(rollup.map(c => String(c.name ?? c.context ?? '')))
+  const reported = new Set(rollup.map(c => text(c.name ?? c.context)))
   const missing = required.filter(r => !reported.has(r)).length
   if (rollup.length === 0 && missing === 0) return null
   let passed = 0
@@ -42,12 +42,16 @@ export const summariseChecks = (raw: unknown, required: string[] = []): Checks |
   for (const c of rollup) {
     const legacy = c.__typename === 'StatusContext' || (c.status === undefined && typeof c.state === 'string')
     const done = legacy ? c.state !== 'PENDING' && c.state !== 'EXPECTED' : c.status === 'COMPLETED'
-    const result = String((legacy ? c.state : c.conclusion) ?? '')
+    const result = text(legacy ? c.state : c.conclusion)
     if (!done && (legacy || typeof c.status === 'string')) running++
     else if (CHECK_PASSED.has(result)) passed++
     else if (CHECK_FAILED.has(result)) {
       failed++
-      failedNames.push(String(c.name ?? c.context ?? '').replace(/\s+/g, ' ').trim() || '?')
+      failedNames.push(
+        text(c.name ?? c.context)
+          .replace(/\s+/g, ' ')
+          .trim() || '?',
+      )
     } else unknown++
   }
   const state = failed > 0 ? 'fail' : running > 0 ? 'running' : missing > 0 ? 'waiting' : unknown > 0 ? 'unknown' : 'pass'
@@ -60,8 +64,8 @@ export const jobChecks = (raw: unknown): Checks | null =>
     ? summariseChecks(
         (raw as Record<string, unknown>[]).map(j => ({
           name: j.name,
-          status: String(j.status ?? '').toUpperCase(),
-          conclusion: String(j.conclusion ?? '').toUpperCase(),
+          status: text(j.status).toUpperCase(),
+          conclusion: text(j.conclusion).toUpperCase(),
           startedAt: j.startedAt,
           completedAt: j.completedAt,
         })),
@@ -84,7 +88,7 @@ export const pickRuns = (list: Record<string, unknown>[], t: number) => {
   // gh lists the newest first. Workflows go by id: two files may share a name. A skipped latest run still
   // counts as the latest, so an older result doesn't show in its place.
   for (const r of list) {
-    const workflow = String(r.workflowDatabaseId ?? r.workflowName ?? '')
+    const workflow = text(r.workflowDatabaseId ?? r.workflowName)
     if (!CI_EVENTS.has(String(r.event)) || seen.has(workflow)) continue
     seen.add(workflow)
     if (r.conclusion === 'skipped') continue

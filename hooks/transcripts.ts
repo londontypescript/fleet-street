@@ -16,6 +16,9 @@ const TURN_STALE_MS = 30 * 60_000
 const TRANSCRIPT_TAILS = [64 * 1024, 1024 * 1024, 4 * 1024 * 1024 - 1024]
 
 type Turn = 'running' | 'asking' | 'ended'
+// What a transcript's lines are read for: each entry is a JSON line, its message's content text or blocks.
+type Block = { type?: unknown; text?: unknown; id?: unknown; tool_use_id?: unknown; name?: unknown; input?: { initiation?: unknown } }
+type Entry = { type?: unknown; subtype?: unknown; message?: { stop_reason?: unknown; content?: string | (Block | null)[] } }
 // What each sub-session's transcript said, kept until the file changes; where each transcript is, once found.
 export const turns = new Map<string, { mtimeMs: number; size: number; turn: Turn | null }>()
 const transcripts = new Map<string, string>()
@@ -84,12 +87,12 @@ async function readTurn($: EngineInterface, path: string, size: number): Promise
 // results come after it); otherwise the last entry that tells decides: a closing one ends the turn, anything
 // else (a tool call, its result, a prompt) is mid-turn. The first line may be cut, and is skipped.
 const turnOf = (text: string): Turn | null => {
-  const open = new Map<string, Record<string, any>>()
+  const open = new Map<unknown, Block>()
   let turn: Turn | null = null
   for (const line of text.split('\n')) {
-    let e: Record<string, any>
+    let e: Entry
     try {
-      e = JSON.parse(line)
+      e = JSON.parse(line) as Entry
     } catch {
       continue
     }
@@ -98,11 +101,11 @@ const turnOf = (text: string): Turn | null => {
       open.clear()
       turn = 'ended'
     } else if (e.type === 'assistant') {
-      const tools: Record<string, any>[] = Array.isArray(content) ? content.filter(c => c?.type === 'tool_use') : []
+      const tools = Array.isArray(content) ? content.filter((c): c is Block => c?.type === 'tool_use') : []
       for (const tool of tools) if (typeof tool.id === 'string') open.set(tool.id, tool)
       turn = e.message?.stop_reason === 'end_turn' && tools.length === 0 ? 'ended' : 'running'
     } else if (e.type === 'user') {
-      const results: Record<string, any>[] = Array.isArray(content) ? content.filter(c => c?.type === 'tool_result') : []
+      const results = Array.isArray(content) ? content.filter((c): c is Block => c?.type === 'tool_result') : []
       for (const r of results) open.delete(r.tool_use_id)
       const said = typeof content === 'string' ? content : Array.isArray(content) ? content.map(c => c?.text ?? '').join('') : ''
       if (said.startsWith('[Request interrupted by user')) {

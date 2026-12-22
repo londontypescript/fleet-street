@@ -7,7 +7,11 @@ import type { Width } from './layout'
 import { openUrl } from './open'
 import { BAR_WIDTH, filledCells } from './usage'
 
-export function topRow($: EngineInterface, { e, Box, Button, Text, fits }: Draw, { workOn, prState, repo }: { workOn: boolean; prState: PrState | null; repo: RepoName | null }) {
+export function topRow(
+  $: EngineInterface,
+  { e, Box, Button, Text, fits }: Draw,
+  { workOn, prState, repo }: { workOn: boolean; prState: PrState | null; repo: RepoName | null },
+) {
   // Row 1: the repository on the left (`londontypescript/fleet-street`, the owner bold and the name a link to the
   // repository on GitHub, the folder after it when that's named otherwise) and the milestone being worked on on the right: its title, a bar of its issues closed, the count
   // and the headline of its description (`0.2.0 ██░░░░ 3/22 Agent rules and the merge loop`), the title blue like
@@ -38,11 +42,7 @@ export function topRow($: EngineInterface, { e, Box, Button, Text, fits }: Draw,
         }
       : { text: 0, gaps: 0 }
   const msShapes: MsShape[] = ms
-    ? [
-        ...(headline ? [Infinity, 32, 16].map(h => ({ bar: true, headline: h })) : []),
-        { bar: true, headline: 0 },
-        { bar: false, headline: 0 },
-      ]
+    ? [...(headline ? [Infinity, 32, 16].map(h => ({ bar: true, headline: h })) : []), { bar: true, headline: 0 }, { bar: false, headline: 0 }]
     : []
   const topFit = [
     ...msShapes.slice(0, 1).map(shape => ({ full: true, ms: shape })),

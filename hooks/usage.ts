@@ -19,5 +19,4 @@ export const LABELS: Record<string, string> = { five_hour: '5h', seven_day: 'wee
 export const FINAL_COUNTDOWN_MS = 5 * 60 * 1000
 
 // m:ss in the final five minutes, whole minutes before that.
-export const fmtCacheLeft = (ms: number) =>
-  ms <= FINAL_COUNTDOWN_MS ? fmtDuration(ms) : `${Math.min(60, Math.ceil(ms / 60_000))}m`
+export const fmtCacheLeft = (ms: number) => (ms <= FINAL_COUNTDOWN_MS ? fmtDuration(ms) : `${Math.min(60, Math.ceil(ms / 60_000))}m`)

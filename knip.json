@@ -1,0 +1,3 @@
+{
+  "entry": ["hooks/register.tsx", "types/index.d.ts", "tests/plugin/*.test.tsx"]
+}

@@ -1,0 +1,60 @@
+# The plugin's own check. temple-bar's gate type-checks and tests only the modules that don't need Claude Code's
+# types; this runs the two commands that check the rest with the types and the test kit inside Claude Code itself.
+# Neither needs signing in.
+name: claude plugin
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin:
+    # A ruleset requires a check with exactly this name.
+    name: claude plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Exact, and raised on purpose: a new version can bring new types and new rules.
+      CLAUDE_CODE_VERSION: 2.1.354
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: 1
+    steps:
+      # validate type-checks everything in tests/ with Claude Code's types alone, and --strict fails a CLAUDE.md in a
+      # plugin's folder. So the Vitest specs, which the gate checks, and temple-bar's CLAUDE.md are left out.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/CLAUDE.md
+            !/tests/*
+            /tests/plugin/
+
+      # `claude plugin test` fails with no tests to run, but would pass on others while these were missing.
+      - name: Check that the banner's tests are here
+        run: ls tests/plugin/*.test.tsx
+
+      - name: Install Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 26
+
+      - name: Install Claude Code
+        run: npm install --global "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+
+      - name: Claude Code version
+        run: claude --version
+
+      - name: Validate the plugin
+        run: claude plugin validate --strict .
+
+      - name: Test the plugin
+        run: claude plugin test .

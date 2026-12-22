@@ -52,8 +52,7 @@ async function subStatus($: EngineInterface, r: SessionRecord): Promise<Pick<Sub
   const turn = r.cliId && r.cwd ? await transcriptTurn($, r.cliId, r.cwd) : null
   const lastAt = Math.max(r.updatedAt, (r.cliId && turns.get(r.cliId)?.mtimeMs) || 0)
   // A turn gone still mid-way didn't end in a wrap-up, so the record's flag is an older turn's.
-  const status =
-    turn?.turn === 'asking' ? 'needsYou' : turn?.turn === 'running' ? 'working' : r.needsUser && !turn?.stale ? 'needsYou' : 'waiting'
+  const status = turn?.turn === 'asking' ? 'needsYou' : turn?.turn === 'running' ? 'working' : r.needsUser && !turn?.stale ? 'needsYou' : 'waiting'
   if (status === 'waiting' && r.cliId) {
     const a = await readActivity($, r.cliId)
     if (a && a.ag + a.bg > 0) return { status: 'background', lastAt, ag: a.ag, bg: a.bg }

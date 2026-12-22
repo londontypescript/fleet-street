@@ -1,8 +1,11 @@
-import type { ProcessRunResult } from 'claude-code'
-
-import type { CiRun } from '../types'
+import type { CiRun, Pr } from '../types'
 import { RUN_FIELDS, RUN_LIST, jobChecks, pickRuns, withRunResult } from './checks'
-import type { PrFail, SharedPr } from './shared'
+import { text } from './util'
+import type { RunResult } from './util'
+
+export type PrFail = { kind: 'unavailable' | 'stale' | 'rate'; reason: string }
+// A PR as shared: its checks are summarised by each session against the required checks it reads.
+export type SharedPr = Omit<Pr, 'checks'> & { base: string; rollup: unknown }
 
 // PRs are looked up for at most this many branches: this session's, then the worktrees'.
 export const PR_BRANCHES = 10
@@ -21,7 +24,7 @@ const rulesetNames = (rules: unknown) => {
   if (Array.isArray(rules)) {
     for (const r of rules as Record<string, unknown>[]) {
       const checks = r.type === 'required_status_checks' ? (r.parameters as Record<string, unknown> | null)?.required_status_checks : null
-      if (Array.isArray(checks)) for (const c of checks as Record<string, unknown>[]) names.push(String(c.context ?? ''))
+      if (Array.isArray(checks)) for (const c of checks as Record<string, unknown>[]) names.push(text(c.context))
     }
   }
   return names.filter(Boolean)
@@ -29,11 +32,10 @@ const rulesetNames = (rules: unknown) => {
 // The check names classic branch protection (`branches/<base>`) requires.
 const classicNames = (branchInfo: unknown) => {
   const classic = ((branchInfo as Record<string, unknown> | null)?.protection as Record<string, unknown> | undefined)?.required_status_checks as
-    | Record<string, unknown>
-    | undefined
+    Record<string, unknown> | undefined
   const names: string[] = []
   if (Array.isArray(classic?.contexts)) names.push(...(classic.contexts as unknown[]).map(String))
-  if (Array.isArray(classic?.checks)) names.push(...(classic.checks as Record<string, unknown>[]).map(c => String(c.context ?? '')))
+  if (Array.isArray(classic?.checks)) names.push(...(classic.checks as Record<string, unknown>[]).map(c => text(c.context)))
   return names.filter(Boolean)
 }
 export const REQUIRED_SOURCES = [
@@ -41,7 +43,7 @@ export const REQUIRED_SOURCES = [
   { id: 'classic', path: (slug: string, b: string) => `repos/${slug}/branches/${encodeURIComponent(b)}`, names: classicNames },
 ]
 
-const classifyGh = (slug: string, ran: { run: ProcessRunResult } | { error: string }): PrFail | null => {
+const classifyGh = (slug: string, ran: { run: RunResult } | { error: string }): PrFail | null => {
   if ('error' in ran) {
     return /tim(e|ed) ?out/i.test(ran.error) ? { kind: 'stale', reason: 'gh timed out' } : { kind: 'unavailable', reason: 'gh could not run' }
   }
@@ -53,13 +55,13 @@ const classifyGh = (slug: string, ran: { run: ProcessRunResult } | { error: stri
   return { kind: 'stale', reason: err.trim().split(/\r?\n/)[0]?.slice(0, 80) || `gh exited ${ran.run.exitCode}` }
 }
 
-type GhRan = { run: ProcessRunResult } | { error: string }
+type GhRan = { run: RunResult } | { error: string }
 // A gh answer as JSON, or why there's none.
 export const ghJson = (slug: string, ran: GhRan): { data: unknown } | { failure: PrFail } => {
   const f = classifyGh(slug, ran)
   if (f) return { failure: f }
   try {
-    return { data: JSON.parse((ran as { run: ProcessRunResult }).run.stdout) }
+    return { data: JSON.parse((ran as { run: RunResult }).run.stdout) }
   } catch {
     return { failure: { kind: 'stale', reason: 'gh gave an unreadable reply' } }
   }
@@ -76,12 +78,12 @@ export const fetchBranch = (slug: string, gh: (...a: string[]) => Promise<GhRan>
     if (p.isCrossRepository || p.headRefName !== b || prs.some(x => x.number === p.number)) continue
     prs.push({
       number: Number(p.number),
-      title: String(p.title ?? '').replace(/\s+/g, ' ').trim(),
-      url: String(p.url ?? ''),
+      title: text(p.title).replace(/\s+/g, ' ').trim(),
+      url: text(p.url),
       branch: b,
       draft: Boolean(p.isDraft),
       conflict: p.mergeable === 'CONFLICTING',
-      base: String(p.baseRefName ?? ''),
+      base: text(p.baseRefName),
       rollup: p.statusCheckRollup,
     })
   }
@@ -104,12 +106,12 @@ export const fetchRuns = (slug: string, gh: (...a: string[]) => Promise<GhRan>) 
     const answer = ghJson(slug, jobs[i] as GhRan)
     return {
       id,
-      workflow: String(r.workflowName ?? ''),
-      url: String(r.url ?? ''),
+      workflow: text(r.workflowName),
+      url: text(r.url),
       checks: withRunResult(
         'data' in answer ? jobChecks((answer.data as { jobs?: unknown } | null)?.jobs) : (before?.find(x => x.id === id)?.checks ?? null),
-        String(r.status ?? ''),
-        String(r.conclusion ?? ''),
+        text(r.status),
+        text(r.conclusion),
       ),
       ...(r.status === 'completed' ? { doneAt: Date.parse(String(r.updatedAt)) } : {}),
     }

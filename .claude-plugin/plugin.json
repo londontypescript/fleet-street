@@ -4,6 +4,7 @@
   "author": {
     "name": "Nnsée Nain"
   },
+  "license": "MIT",
   "description": "Banner above the prompt: limits, context, prompt-cache countdown, session timer, git branch, worktrees, subagents with their models, background tasks, open PRs with their checks, workflow runs, the current milestone, and the branch's diff",
   "types": "./types/index.d.ts",
   "userConfig": {

@@ -9,7 +9,14 @@ import { openMusic } from './music'
 export function statusRow(
   $: EngineInterface,
   { e, Box, Button, Text, t, scale }: Draw,
-  { started, workOn, diffState, onBranch, mainBranch, playing }: {
+  {
+    started,
+    workOn,
+    diffState,
+    onBranch,
+    mainBranch,
+    playing,
+  }: {
     started: number | null
     workOn: boolean
     diffState: DiffState | null
@@ -69,18 +76,20 @@ export function statusRow(
   }
   const middleShapes = (d: DiffShape): Part[][] => {
     if (!playing) {
-      return [
-        [{ text: `${DAYS[clock.getDay()]} ${clock.getDate()} ${MONTHS[clock.getMonth()]}`, dim: true }, { text: hhmm }],
-        [{ text: hhmm }],
-      ]
+      return [[{ text: `${DAYS[clock.getDay()]} ${clock.getDate()} ${MONTHS[clock.getMonth()]}`, dim: true }, { text: hhmm }], [{ text: hhmm }]]
     }
     const room = Math.floor((e.props.bodyColumns - aroundMiddle(d) - 1 - buttonPadding) / scale) - cells('♪')
-    return room >= 16 ? [[{ text: '♪', color: 'magenta' }, { text: trackIn(room), press: () => openMusic($) }]] : []
+    return room >= 16
+      ? [
+          [
+            { text: '♪', color: 'magenta' },
+            { text: trackIn(room), press: () => openMusic($) },
+          ],
+        ]
+      : []
   }
   const middleWidth = (m: Part[] | null): Width =>
-    m
-      ? { text: m.reduce((w, x) => w + cells(x.text), 0), gaps: m.length - 1 + (m.some(x => x.press) ? buttonPadding : 0) }
-      : { text: 0, gaps: 0 }
+    m ? { text: m.reduce((w, x) => w + cells(x.text), 0), gaps: m.length - 1 + (m.some(x => x.press) ? buttonPadding : 0) } : { text: 0, gaps: 0 }
   const row3Fits = (d: DiffShape, m: Part[] | null) => {
     if (m === null) return columns(leftWidth(d)) + 1 + columns(rightWidth) <= e.props.bodyColumns
     const mid = middleWidth(m)
@@ -131,31 +140,32 @@ export function statusRow(
     </Box>
   ) : null
   const side = sideColumns(row3Fit.diff)
-  const statusLine = middlePart && row3Fit.diff ? (
-    <Box width="100%" flexWrap="nowrap" justifyContent="space-between" columnGap={1}>
-      {branchPart}
-      <Box flexWrap="nowrap" columnGap={2}>
-        {middlePart}
-        {timePart}
-      </Box>
-    </Box>
-  ) : middlePart ? (
-    <Box width="100%" flexWrap="nowrap" columnGap={1}>
-      <Box width={side} flexShrink={0} flexWrap="nowrap">
+  const statusLine =
+    middlePart && row3Fit.diff ? (
+      <Box width="100%" flexWrap="nowrap" justifyContent="space-between" columnGap={1}>
         {branchPart}
+        <Box flexWrap="nowrap" columnGap={2}>
+          {middlePart}
+          {timePart}
+        </Box>
       </Box>
-      <Box flexGrow={1} flexWrap="nowrap" justifyContent="center">
-        {middlePart}
+    ) : middlePart ? (
+      <Box width="100%" flexWrap="nowrap" columnGap={1}>
+        <Box width={side} flexShrink={0} flexWrap="nowrap">
+          {branchPart}
+        </Box>
+        <Box flexGrow={1} flexWrap="nowrap" justifyContent="center">
+          {middlePart}
+        </Box>
+        <Box width={side} flexShrink={0} flexWrap="nowrap" justifyContent="flex-end">
+          {timePart}
+        </Box>
       </Box>
-      <Box width={side} flexShrink={0} flexWrap="nowrap" justifyContent="flex-end">
+    ) : branchPart || timePart ? (
+      <Box width="100%" flexWrap="nowrap" justifyContent="space-between" columnGap={1}>
+        {branchPart ?? <Box />}
         {timePart}
       </Box>
-    </Box>
-  ) : branchPart || timePart ? (
-    <Box width="100%" flexWrap="nowrap" justifyContent="space-between" columnGap={1}>
-      {branchPart ?? <Box />}
-      {timePart}
-    </Box>
-  ) : null
+    ) : null
   return statusLine
 }

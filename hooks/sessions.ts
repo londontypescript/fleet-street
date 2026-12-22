@@ -44,7 +44,10 @@ const parseRecord = (text: string): SessionRecord | null => {
     return {
       id: s.sessionId,
       cliId: typeof s.cliSessionId === 'string' ? s.cliSessionId : undefined,
-      title: String(s.title || 'Untitled').split(/\s+/).filter(Boolean).join(' '),
+      title: String(s.title || 'Untitled')
+        .split(/\s+/)
+        .filter(Boolean)
+        .join(' '),
       createdAt: Number(s.createdAt ?? at),
       updatedAt: Number(at),
       archived: Boolean(s.isArchived),
@@ -108,8 +111,7 @@ export async function readRecords($: EngineInterface): Promise<SessionRecord[] |
   if (sessionsRoot === undefined || sessionsRoot === null) sessionsRoot = await findSessionsRoot($)
   if (sessionsRoot === null) return null
   const { path: root } = sessionsRoot
-  const dirsOf = async (path: string) =>
-    (await $.fs.list(path).catch(() => [])).filter(d => d.kind === 'dir').map(d => `${path}/${d.name}`)
+  const dirsOf = async (path: string) => (await $.fs.list(path).catch(() => [])).filter(d => d.kind === 'dir').map(d => `${path}/${d.name}`)
 
   const found: SessionRecord[] = []
   const seen = new Set<string>()

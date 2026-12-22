@@ -67,8 +67,10 @@ export function prCiRows($: EngineInterface, { t, listPart, fullLine }: Draw, { 
             ? [
                 {
                   text:
-                    failedNames.slice(0, names).map(n => truncate(n, max)).join(', ') +
-                    (failedNames.length > names ? ` +${failedNames.length - names}` : ''),
+                    failedNames
+                      .slice(0, names)
+                      .map(n => truncate(n, max))
+                      .join(', ') + (failedNames.length > names ? ` +${failedNames.length - names}` : ''),
                   color: stale ? undefined : 'red',
                   dim: stale,
                 },
