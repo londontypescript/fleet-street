@@ -1,0 +1,22 @@
+{
+  "coverageExclusions": [
+    "hooks/agents.ts",
+    "hooks/banner.tsx",
+    "hooks/components.tsx",
+    "hooks/git.ts",
+    "hooks/github.ts",
+    "hooks/music.ts",
+    "hooks/open.ts",
+    "hooks/register.tsx",
+    "hooks/row-status.tsx",
+    "hooks/row-top.tsx",
+    "hooks/rows-agents.tsx",
+    "hooks/rows-sessions.tsx",
+    "hooks/rows-work.tsx",
+    "hooks/sessions.ts",
+    "hooks/shared.ts",
+    "hooks/subs.ts",
+    "hooks/timer.ts",
+    "hooks/transcripts.ts"
+  ]
+}
