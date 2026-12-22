@@ -4,10 +4,11 @@ import type { EngineInterface } from 'claude-code'
 import type { CiRun, Pr, PrState } from '../types'
 import { summariseChecks } from './checks'
 import { PR_FAST_MS, PR_SLOW_MS, REQUIRED_MS, REQUIRED_SOURCES, fetchBranch, fetchRuns, ghJson } from './gh'
+import type { PrFail, SharedPr } from './gh'
 import { pickMilestone } from './milestone'
 import { milestoneName, workVisible } from './options'
 import { FETCHES, REQUIRED_KEEP_MS, SHARED_STALE_MS, backoffFile, fetchShared, fileName, isDue, logCache, readShared, repoFolder } from './shared'
-import type { PrFail, Shared, SharedPr } from './shared'
+import type { Shared } from './shared'
 
 // The open PRs from this session's branch and the worktrees' branches; null when the repository isn't on GitHub.
 const prs = atom({ plugin: 'fleet-street', key: 'prs' } as const, null as PrState | null)

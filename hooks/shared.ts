@@ -1,7 +1,7 @@
 import type { EngineInterface } from 'claude-code'
 
-import type { Pr } from '../types'
 import { PR_BACKOFF_MS } from './gh'
+import type { PrFail } from './gh'
 
 // GitHub answers are shared by every session through small files, one per resource: the open PRs of each
 // branch, the open milestones, the latest runs, and each base branch's required checks from each source. Every
@@ -11,11 +11,8 @@ import { PR_BACKOFF_MS } from './gh'
 // when its answer is due and no other session set out for it in the last ATTEMPT_MS; two sessions that set out
 // at once both fetch, which costs a request but never a wrong answer. A file torn by a crash or by two writers
 // fails to parse and counts as missing, so it's fetched again.
-export type PrFail = { kind: 'unavailable' | 'stale' | 'rate'; reason: string }
 // askedAt: when the fetch that gave the answer set out, which says which of two answers is newer.
 export type Shared<T> = { v: 1; at: number; askedAt?: number; failedAt: number; failure: PrFail | null; attemptAt: number; data: T | null }
-// A PR as shared: its checks are summarised by each session against the required checks it reads.
-export type SharedPr = Omit<Pr, 'checks'> & { base: string; rollup: unknown }
 
 // Another session's fetch is waited for this long; a fetch is up to two gh calls of 15 s at most.
 const ATTEMPT_MS = 30_000

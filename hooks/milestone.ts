@@ -1,4 +1,5 @@
 import type { Milestone } from '../types'
+import { text } from './util'
 
 // A version-like title (0.2.0, v1.4) as numbers to compare by; null when it isn't one.
 const versionOf = (title: string) => {
@@ -25,10 +26,10 @@ export const pickMilestone = (list: Record<string, unknown>[], named: string): M
   const closed = Number(chosen.closed_issues ?? 0)
   return {
     title: String(chosen.title),
-    url: String(chosen.html_url ?? ''),
+    url: text(chosen.html_url),
     closed,
     total: closed + Number(chosen.open_issues ?? 0),
-    headline: headlineOf(String(chosen.description ?? '')),
+    headline: headlineOf(text(chosen.description)),
   }
 }
 
