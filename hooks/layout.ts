@@ -11,9 +11,7 @@ export type Piece = { key: string; parts: Part[] }
 // gap after it.
 export const piecesWidth = (label: string, pieces: Piece[]): Width => ({
   text: cells(label) + pieces.reduce((w, p) => w + p.parts.reduce((n, x) => n + cells(x.text), 0), 0) + Math.max(0, pieces.length - 1),
-  gaps:
-    pieces.reduce((w, p) => w + 1 + p.parts.length - 1, 0) +
-    Math.max(0, pieces.length - 1),
+  gaps: pieces.reduce((w, p) => w + 1 + p.parts.length - 1, 0) + Math.max(0, pieces.length - 1),
 })
 // The first k entries and a piece standing for the rest, k from all but one down to one.
 export const firstAndRest = (pieces: Piece[], rest: (hidden: Piece[]) => Piece) =>

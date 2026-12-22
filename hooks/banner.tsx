@@ -53,7 +53,11 @@ const DESKTOP_TEXT_SCALE = 0.85
 // ttl is a getter: the cache lifetime can change while the render waits for its state.
 type BannerOptions = { ttl: () => number; showSessions: boolean; contextWarn: number; contextHandover: number; mainBranch: string; workOn: boolean }
 
-export async function drawBanner($: EngineInterface, e: BannerEvent, { ttl, showSessions, contextWarn, contextHandover, mainBranch, workOn }: BannerOptions) {
+export async function drawBanner(
+  $: EngineInterface,
+  e: BannerEvent,
+  { ttl, showSessions, contextWarn, contextHandover, mainBranch, workOn }: BannerOptions,
+) {
   const { Box, Button, Text } = $.ui.resolve(e)
   // The clock's ticks set `now` to redraw, but they fall behind while the engine is busy; every redraw uses
   // the real time.
@@ -147,12 +151,7 @@ export async function drawBanner($: EngineInterface, e: BannerEvent, { ttl, show
       <Box columnGap={1}>
         <Text color="yellow">Away {fmtElapsed(gap.gapMs)}: keep the timer going?</Text>
         <Button key="continue" label="Continue" hotkey="c" variant="primary" onPress={() => update($, away, () => null)} />
-        <Button
-          key="skip"
-          label="Skip the gap"
-          hotkey="s"
-          onPress={() => setTimer($, Math.min(Date.now(), started + gap.gapMs))}
-        />
+        <Button key="skip" label="Skip the gap" hotkey="s" onPress={() => setTimer($, Math.min(Date.now(), started + gap.gapMs))} />
         <Button key="restart" label="Restart" hotkey="r" onPress={() => setTimer($, Date.now())} />
       </Box>
     ) : null

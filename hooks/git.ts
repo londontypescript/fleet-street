@@ -120,7 +120,12 @@ async function githubNames(git: Git, locals: string[]): Promise<string[]> {
   const listed = await git('for-each-ref', `--format=${format}`, 'refs/heads', 'refs/remotes/origin')
   if (!ok(listed) || listed.isStdoutTruncated) return locals
   // A ref's name can't hold a tab.
-  const refs = new Map(listed.stdout.split(/\r?\n/).map(l => l.split('\t')).map(([ref = '', ...rest]) => [ref, rest] as const))
+  const refs = new Map(
+    listed.stdout
+      .split(/\r?\n/)
+      .map(l => l.split('\t'))
+      .map(([ref = '', ...rest]) => [ref, rest] as const),
+  )
   const originHead = refs.get('refs/remotes/origin/HEAD')?.[0]
   return locals.map(name => {
     const [, upstream = '', remote, remoteRef = ''] = refs.get(`refs/heads/${name}`) ?? []

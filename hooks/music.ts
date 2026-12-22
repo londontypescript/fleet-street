@@ -37,9 +37,7 @@ export async function refreshMusic($: EngineInterface) {
   if (musicRunning || Date.now() < musicRetryAt) return
   musicRunning = true
   try {
-    const ran = await $.process
-      .run(['osascript', ...NOW_PLAYING_SCRIPT.flatMap(line => ['-e', line])], { timeoutMs: 5000 })
-      .catch(() => null)
+    const ran = await $.process.run(['osascript', ...NOW_PLAYING_SCRIPT.flatMap(line => ['-e', line])], { timeoutMs: 5000 }).catch(() => null)
     let next: NowPlaying | null = null
     if (ok(ran)) {
       const [title = '', artist = ''] = ran.stdout.replace(/\r?\n$/, '').split('\t')

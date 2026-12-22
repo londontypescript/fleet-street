@@ -17,8 +17,7 @@ const latestChecks = (rollup: Record<string, unknown>[]) => {
     const at = text(value)
     return at === '' || at.startsWith('0001-') ? null : at
   }
-  const startOf = (c: Record<string, unknown>) =>
-    timeOf(c.startedAt) ?? (c.status === 'COMPLETED' ? (timeOf(c.completedAt) ?? '') : '\uffff')
+  const startOf = (c: Record<string, unknown>) => timeOf(c.startedAt) ?? (c.status === 'COMPLETED' ? (timeOf(c.completedAt) ?? '') : '\uffff')
   const latest = new Map<string, Record<string, unknown>>()
   for (const c of rollup) {
     const key = `${text(c.workflowName)}\0${text(c.name ?? c.context)}`
@@ -48,7 +47,11 @@ export const summariseChecks = (raw: unknown, required: string[] = []): Checks |
     else if (CHECK_PASSED.has(result)) passed++
     else if (CHECK_FAILED.has(result)) {
       failed++
-      failedNames.push(text(c.name ?? c.context).replace(/\s+/g, ' ').trim() || '?')
+      failedNames.push(
+        text(c.name ?? c.context)
+          .replace(/\s+/g, ' ')
+          .trim() || '?',
+      )
     } else unknown++
   }
   const state = failed > 0 ? 'fail' : running > 0 ? 'running' : missing > 0 ? 'waiting' : unknown > 0 ? 'unknown' : 'pass'

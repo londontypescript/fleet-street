@@ -27,7 +27,7 @@ const HEREDOC = /^<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([^\s;&|<>()'"\\]+))
 // Where the text after a heredoc's body starts, for a body starting at `from`; `from` itself when nothing
 // ends it, so the rest of the command is still read.
 const heredocEnd = (line: string, from: number, delimiter: string, tabs: boolean) => {
-  for (let at = from; at < line.length; ) {
+  for (let at = from; at < line.length;) {
     const newline = line.indexOf('\n', at)
     const end = newline < 0 ? line.length : newline
     const text = line.slice(at, end)

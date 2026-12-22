@@ -1,5 +1,4 @@
-export const fmtTokens = (n: number) =>
-  n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : `${n}`
+export const fmtTokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : `${n}`)
 
 export const fmtDuration = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000))
@@ -45,7 +44,8 @@ export const fmtAgo = (ms: number) => {
 
 // East Asian wide characters and emoji take two terminal cells; everything else one. The symbol blocks
 // (misc symbols, dingbats) are counted wide whole: some are narrow, but counting wide only cuts a title sooner.
-const WIDE = /[\u1100-\u115f\u231a\u231b\u23e9-\u23f3\u2600-\u27bf\u2b50\u2b55\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6\u{1f000}-\u{1faff}\u{20000}-\u{3fffd}]/u
+const WIDE =
+  /[\u1100-\u115f\u231a\u231b\u23e9-\u23f3\u2600-\u27bf\u2b50\u2b55\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6\u{1f000}-\u{1faff}\u{20000}-\u{3fffd}]/u
 const cellsOf = (ch: string) => (WIDE.test(ch) ? 2 : 1)
 export const cells = (text: string) => Array.from(text).reduce((w, ch) => w + cellsOf(ch), 0)
 

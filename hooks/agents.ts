@@ -18,12 +18,15 @@ export const setBgCount = (n: number) => {
 // `cd repo && npm run dev -- --port 3000` → `npm run dev -- --port 3000`: a task's label when its call gave no
 // description. The row cuts labels to fit.
 const shortCommand = (command: string) => {
-  const last = command.split(/\s*&&\s*/).filter(part => !/^cd\s/.test(part.trim())).pop() ?? command
+  const last =
+    command
+      .split(/\s*&&\s*/)
+      .filter(part => !/^cd\s/.test(part.trim()))
+      .pop() ?? command
   return last.replace(/\s+/g, ' ').trim()
 }
 // A task by the description its call gave (what the app's own task list shows), else its command.
-export const taskLabel = (description: string | undefined, command: string) =>
-  description?.replace(/\s+/g, ' ').trim() || shortCommand(command)
+export const taskLabel = (description: string | undefined, command: string) => description?.replace(/\s+/g, ' ').trim() || shortCommand(command)
 
 export async function setBgTasks($: EngineInterface, fn: (list: BgTask[]) => BgTask[]) {
   await update($, bgTasks, list => {

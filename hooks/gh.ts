@@ -32,8 +32,7 @@ const rulesetNames = (rules: unknown) => {
 // The check names classic branch protection (`branches/<base>`) requires.
 const classicNames = (branchInfo: unknown) => {
   const classic = ((branchInfo as Record<string, unknown> | null)?.protection as Record<string, unknown> | undefined)?.required_status_checks as
-    | Record<string, unknown>
-    | undefined
+    Record<string, unknown> | undefined
   const names: string[] = []
   if (Array.isArray(classic?.contexts)) names.push(...(classic.contexts as unknown[]).map(String))
   if (Array.isArray(classic?.checks)) names.push(...(classic.checks as Record<string, unknown>[]).map(c => text(c.context)))

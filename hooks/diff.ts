@@ -44,7 +44,18 @@ export async function readDiff(git: Git): Promise<DiffState> {
   if (untracked.length > 0) {
     // `<path>\0<lines>` per text file with any lines; binaries (-I) and empty files are left out, and git
     // exits 1 when that leaves nothing.
-    const counted = await git('--literal-pathspecs', 'grep', '--untracked', '--no-color', '-I', '-c', '-z', '', '--', ...untracked.slice(0, UNTRACKED_COUNTED))
+    const counted = await git(
+      '--literal-pathspecs',
+      'grep',
+      '--untracked',
+      '--no-color',
+      '-I',
+      '-c',
+      '-z',
+      '',
+      '--',
+      ...untracked.slice(0, UNTRACKED_COUNTED),
+    )
     if (counted === null || counted.exitCode > 1 || counted.isStdoutTruncated) return { kind: 'unavailable' }
     if (counted.exitCode === 0) {
       for (const line of counted.stdout.split('\n')) {

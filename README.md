@@ -41,7 +41,7 @@ Usage and Status Banner Plugin for Claude
     `origin/<mainBranch>` (the local `<mainBranch>` when there's no such remote branch), as the refs stand
     locally: nothing is fetched
   - Middle: the track Apple Music is playing, as `♪ Song — Artist`, else the date and time (`Sat 25 Oct
-    18:42`, in the machine's time zone). Music is asked every five seconds through AppleScript (`osascript`),
+18:42`, in the machine's time zone). Music is asked every five seconds through AppleScript (`osascript`),
     on a Mac only; it isn't started to ask. Clicking the track brings Apple Music to the front. The first time, macOS asks whether Claude may control Music
     (System Settings → Privacy & Security → Automation); until it's allowed, the date shows
   - Right: `time`, how long the session has been running
@@ -75,7 +75,7 @@ Usage and Status Banner Plugin for Claude
     stopped without closing the turn. A permission prompt
     can't be told from a long tool call, so it counts as working. Not shown in the terminal, which has no such
     records. Squeezed: names cut to 24, then 12, then counted by what they're doing (`● 3 working │ ◐ 1
-    background │ ○ 2 waiting │ ⚠ 1 needs you`), then tighter (`●3 ◐1 ○2 ⚠1`)
+background │ ○ 2 waiting │ ⚠ 1 needs you`), then tighter (`●3 ◐1 ○2 ⚠1`)
   - `ag`: this session's subagents, from Claude Code's own agent list, each with its description, its model and
     effort (`Opus High`, `Sonnet Med`, from its first step), a mark (`●` running, `○` waiting or idle, `✓` done, `✗` failed) and how long it has run. A finished
     one stays for two minutes. Background runs of ChatGPT through the Codex CLI (`codex-locked`, `codex exec`)
@@ -151,15 +151,15 @@ and nothing else.
 
 Set in the plugin's config:
 
-| Option | Default | What it does |
-| --- | --- | --- |
-| `awayMinutes` | `30` | Minutes without activity before the banner asks whether to keep the session timer going |
-| `mainBranch` | `main` | The branch shown in green; any other branch is shown in yellow |
-| `showWork` | `true` | Show the milestone and the diff beside the branch, and the `pr` and `ci` rows |
-| `showSessions` | `false` | Show the row of recent sessions |
-| `contextWarnTokens` | `300000` | Context size at which `ctx` turns yellow, whatever its percentage |
-| `contextHandoverTokens` | `450000` | Context size at which `ctx` turns red |
-| `milestone` | (empty) | The milestone `ms` follows, by its title; empty picks the open one with the lowest version |
+| Option                  | Default  | What it does                                                                               |
+| ----------------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `awayMinutes`           | `30`     | Minutes without activity before the banner asks whether to keep the session timer going    |
+| `mainBranch`            | `main`   | The branch shown in green; any other branch is shown in yellow                             |
+| `showWork`              | `true`   | Show the milestone and the diff beside the branch, and the `pr` and `ci` rows              |
+| `showSessions`          | `false`  | Show the row of recent sessions                                                            |
+| `contextWarnTokens`     | `300000` | Context size at which `ctx` turns yellow, whatever its percentage                          |
+| `contextHandoverTokens` | `450000` | Context size at which `ctx` turns red                                                      |
+| `milestone`             | (empty)  | The milestone `ms` follows, by its title; empty picks the open one with the lowest version |
 
 ## Commands
 

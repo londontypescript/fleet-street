@@ -122,9 +122,10 @@ async function syncPrs($: EngineInterface) {
     .catch(() => 0)
   if (t < backoff) return
   const gh = (...args: string[]) =>
-    $.process
-      .run(['gh', ...args], { cwd: ctx.top, timeoutMs: 15_000, env: { GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' } })
-      .then(run => ({ run }), err => ({ error: String(err) }))
+    $.process.run(['gh', ...args], { cwd: ctx.top, timeoutMs: 15_000, env: { GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' } }).then(
+      run => ({ run }),
+      err => ({ error: String(err) }),
+    )
   const pace = (running: boolean) => (running ? PR_FAST_MS : PR_SLOW_MS)
   const due: { path: string; run: () => Promise<void> }[] = []
   branchFiles.forEach((f, i) => {
@@ -138,7 +139,9 @@ async function syncPrs($: EngineInterface) {
       run: () =>
         fetchShared($, milestonesPath, async () => {
           const got = ghJson(slug, await gh('api', `repos/${slug}/milestones?state=open&per_page=100`))
-          return 'data' in got && !Array.isArray(got.data) ? { failure: { kind: 'stale', reason: 'gh gave an unreadable reply' } } : (got as { data: Record<string, unknown>[] } | { failure: PrFail })
+          return 'data' in got && !Array.isArray(got.data)
+            ? { failure: { kind: 'stale', reason: 'gh gave an unreadable reply' } }
+            : (got as { data: Record<string, unknown>[] } | { failure: PrFail })
         }),
     })
   }

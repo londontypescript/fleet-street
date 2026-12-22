@@ -10,6 +10,19 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["hooks/checks.ts", "hooks/diff.ts", "hooks/format.ts", "hooks/gh.ts", "hooks/layout.ts", "hooks/milestone.ts", "hooks/models.ts", "hooks/options.ts", "hooks/usage.ts", "hooks/util.ts", "tests", "vitest.config.ts"],
+  "include": [
+    "hooks/checks.ts",
+    "hooks/diff.ts",
+    "hooks/format.ts",
+    "hooks/gh.ts",
+    "hooks/layout.ts",
+    "hooks/milestone.ts",
+    "hooks/models.ts",
+    "hooks/options.ts",
+    "hooks/usage.ts",
+    "hooks/util.ts",
+    "tests",
+    "vitest.config.ts"
+  ],
   "exclude": ["tests/plugin"]
 }
