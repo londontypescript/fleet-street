@@ -129,6 +129,7 @@ describe('a change without lines is still a changed file', () => {
 
   it('for a change of permissions', async () => {
     const repo = makeRepo()
+    repo.git('config', 'core.fileMode', 'true')
     chmodSync(join(repo.folder, 'a.txt'), 0o755)
     expect(await readDiff(repo.read)).toEqual(changed(1, 0, 0))
   })

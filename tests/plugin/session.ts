@@ -65,13 +65,14 @@ const AGENT = {
 } as const
 
 // A session on a branch of a GitHub repository, with files, git, gh and the clock kept in memory, started and given time
-// to gather what the banner shows. `ran` is every command the plugin has run.
-export const startSession = async ($: Engine, on: On) => {
+// to gather what the banner shows. `stored` is what the plugin kept from an earlier session; `ran` is every command it
+// has run.
+export const startSession = async ($: Engine, on: On, stored: Record<string, unknown> = {}) => {
   const files = new Map<string, string>()
   const ran: string[] = []
   const commands: string[] = []
   const clock = mock.clock(on)
-  mock.store(on)
+  mock.store(on, stored)
   mock.env(on, { HOME: '/home/person' })
   on('process.run', (_, e) => {
     ran.push(e.argv.join(' '))

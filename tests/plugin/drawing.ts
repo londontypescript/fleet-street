@@ -63,6 +63,17 @@ export const rowsOf = (tree: RenderElement): string[] =>
     )
     .filter(row => row !== '')
 
+// The bars an element draws, left to right, each its pieces of so many cells of a colour: the filled part, then the rest.
+type BarPart = [cells: number, color: unknown]
+export const barsOf = (node: unknown): BarPart[][] => {
+  if (!isElement(node)) return []
+  const parts = (node.children ?? []).flatMap((child): BarPart[] => {
+    const text = isElement(child) && child.type === 'Text' ? textsOf(child).join('') : ''
+    return isElement(child) && /^█+$/.test(text) ? [[text.length, child.props.color]] : []
+  })
+  return parts.length > 0 ? [parts] : (node.children ?? []).flatMap(barsOf)
+}
+
 const WIDEST = 260
 // Every shape one row takes as the banner narrows from wide to nothing, each once, in the order they come;
 // undefined where the row isn't drawn.
