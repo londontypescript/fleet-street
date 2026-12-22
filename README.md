@@ -40,8 +40,8 @@ Usage and Status Banner Plugin for Claude
     not shown when there's nothing. A renamed file counts once. It compares with the merge-base of `HEAD` and
     `origin/<mainBranch>` (the local `<mainBranch>` when there's no such remote branch), as the refs stand
     locally: nothing is fetched
-  - Middle: the track Apple Music is playing, as `♪ Song — Artist`, else the date and time (`Sat 25 Oct
-18:42`, in the machine's time zone). Music is asked every five seconds through AppleScript (`osascript`),
+  - Middle: the track Apple Music is playing, as `♪ Song — Artist`, else the date and time (`Sat 25 Oct 18:42`,
+    in the machine's time zone). Music is asked every five seconds through AppleScript (`osascript`),
     on a Mac only; it isn't started to ask. Clicking the track brings Apple Music to the front. The first time, macOS asks whether Claude may control Music
     (System Settings → Privacy & Security → Automation); until it's allowed, the date shows
   - Right: `time`, how long the session has been running
@@ -74,8 +74,8 @@ Usage and Status Banner Plugin for Claude
     as waiting whatever its end says (or background, while its file says work is running), as its session
     stopped without closing the turn. A permission prompt
     can't be told from a long tool call, so it counts as working. Not shown in the terminal, which has no such
-    records. Squeezed: names cut to 24, then 12, then counted by what they're doing (`● 3 working │ ◐ 1
-background │ ○ 2 waiting │ ⚠ 1 needs you`), then tighter (`●3 ◐1 ○2 ⚠1`)
+    records. Squeezed: names cut to 24, then 12, then counted by what they're doing
+    (`● 3 working │ ◐ 1 background │ ○ 2 waiting │ ⚠ 1 needs you`), then tighter (`●3 ◐1 ○2 ⚠1`)
   - `ag`: this session's subagents, from Claude Code's own agent list, each with its description, its model and
     effort (`Opus High`, `Sonnet Med`, from its first step), a mark (`●` running, `○` waiting or idle, `✓` done, `✗` failed) and how long it has run. A finished
     one stays for two minutes. Background runs of ChatGPT through the Codex CLI (`codex-locked`, `codex exec`)
@@ -186,8 +186,8 @@ files only in some shapes, so a function another file calls with `$` is a `funct
 arrow function, `$` is passed on its own and never put in an object, and each file makes the atoms it reads or
 writes itself (copies of one atom must match).
 
-`pnpm install`, then `pnpm gate` runs every check that needs only Node. The rest needs Claude Code's own types and
-test kit, which come with it:
+`pnpm install`, then `pnpm gate` runs every check that doesn't need Claude Code; it needs Node, Git, Bash and `jq`.
+The rest needs Claude Code's own types and test kit, which come with it:
 
 ```bash
 claude plugin validate .
@@ -204,8 +204,9 @@ them out and runs both commands, `validate` with `--strict`, on a pinned Claude 
   `.claude-plugin/types/` over, then run `pnpm exec tsc -p tsconfig.claude.json`.
 - **Tests:** `pnpm test` runs `tests/**/*.spec.ts` with Vitest, for those same modules and `install.sh`.
   `claude plugin test .` runs `tests/plugin/*.test.tsx`, which draw the banner itself.
-- **Trying a branch:** `./install.sh --dev <worktree>`, run from the installed checkout, points the banner at another
-  checkout of this repo. Quit and reopen Claude Code to load it. `./install.sh` points it back.
+- **Trying a branch:** from the main checkout, `./install.sh --dev <worktree>` points the banner at another checkout
+  of this repo. Quit and reopen Claude Code to load it. `./install.sh`, also from the main checkout, points it back:
+  a plain install points the banner at whichever checkout it is run from.
 
 The banner is drawn on terminal and desktop surfaces. The desktop surface uses proportional text, so a line's
 character count only estimates its width there (the rows count it at 85%); keep decorations to fixed,

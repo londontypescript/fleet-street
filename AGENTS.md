@@ -14,8 +14,9 @@ project's own rules go here, outside temple-bar's block below.
 - **Two test runners:** Vitest runs `tests/**/*.spec.ts`, and
   `claude plugin test .` runs `tests/plugin/*.test.tsx`. Never import one's
   kit in the other's files.
-- **Live check:** `./install.sh --dev <worktree>` from the main checkout,
-  then the user quits and reopens the app; `./install.sh` goes back.
+- **Live check:** from the main checkout, `./install.sh --dev <worktree>`,
+  then the user quits and reopens the app. `./install.sh`, also from the
+  main checkout, goes back: it installs whichever checkout it is run from.
 
 <!-- BEGIN:temple-bar: setup rewrites this block; edit outside it -->
 
