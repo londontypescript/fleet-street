@@ -3,6 +3,20 @@
 These rules bind every agent and person working in this repo. This
 project's own rules go here, outside temple-bar's block below.
 
+## This project
+
+- **Entry:** `hooks/hooks.json` loads `hooks/register.tsx`. The README's
+  Develop section lists the modules and how `$` may cross files.
+- **Types:** `tsconfig.json` covers the modules that need nothing from
+  Claude Code; `tsconfig.claude.json` covers the plugin, with the types
+  Claude Code generates. A file only the second can check goes in
+  `coverageExclusions`, by exact path.
+- **Two test runners:** Vitest runs `tests/**/*.spec.ts`, and
+  `claude plugin test .` runs `tests/plugin/*.test.tsx`. Never import one's
+  kit in the other's files.
+- **Live check:** `./install.sh --dev <worktree>` from the main checkout,
+  then the user quits and reopens the app; `./install.sh` goes back.
+
 <!-- BEGIN:temple-bar: setup rewrites this block; edit outside it -->
 
 ## Start here

@@ -186,14 +186,26 @@ files only in some shapes, so a function another file calls with `$` is a `funct
 arrow function, `$` is passed on its own and never put in an object, and each file makes the atoms it reads or
 writes itself (copies of one atom must match).
 
-Check it with:
+`pnpm install`, then `pnpm gate` runs every check that needs only Node. The rest needs Claude Code's own types and
+test kit, which come with it:
 
 ```bash
 claude plugin validate .
+claude plugin test .
 ```
 
-`tsconfig.json` extends `.claude-plugin/types/tsconfig.json`, which is generated and not committed. Run
-`/plugin-types` in Claude Code to write it before type-checking in an editor.
+`validate` type-checks the plugin. It also warns about `CLAUDE.md` and about the Vitest files directly in `tests/`,
+which don't use Claude Code's types; ignore those. On a pull request, `.github/workflows/claude-plugin.yml` leaves
+them out and runs both commands, `validate` with `--strict`, on a pinned Claude Code.
+
+- **Types:** `tsconfig.json` covers the modules that don't need Claude Code's types, so it works on a clean
+  checkout. `tsconfig.claude.json` covers the whole plugin: it extends `.claude-plugin/types/tsconfig.json`, which
+  Claude Code writes when it loads the plugin from that folder, and which is not committed. In another worktree, copy
+  `.claude-plugin/types/` over, then run `pnpm exec tsc -p tsconfig.claude.json`.
+- **Tests:** `pnpm test` runs `tests/**/*.spec.ts` with Vitest, for those same modules and `install.sh`.
+  `claude plugin test .` runs `tests/plugin/*.test.tsx`, which draw the banner itself.
+- **Trying a branch:** `./install.sh --dev <worktree>`, run from the installed checkout, points the banner at another
+  checkout of this repo. Quit and reopen Claude Code to load it. `./install.sh` points it back.
 
 The banner is drawn on terminal and desktop surfaces. The desktop surface uses proportional text, so a line's
 character count only estimates its width there (the rows count it at 85%); keep decorations to fixed,
