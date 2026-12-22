@@ -39,7 +39,8 @@ export async function readDiff(git: Git): Promise<DiffState> {
   }
   const others = await git('ls-files', '--others', '--exclude-standard', '-z')
   if (!ok(others) || others.isStdoutTruncated) return { kind: 'unavailable' }
-  const untracked = others.stdout.split('\0').filter(Boolean)
+  // An entry ending in `/` is a worktree or repository nested in this one, not a changed file.
+  const untracked = others.stdout.split('\0').filter(path => path !== '' && !path.endsWith('/'))
   if (untracked.length > 0) {
     // `<path>\0<lines>` per text file with any lines; binaries (-I) and empty files are left out, and git
     // exits 1 when that leaves nothing.
